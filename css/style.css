@@ -1,0 +1,581 @@
+/* =====================================================================
+   Rubik's Vision — feuille de styles
+   Palette neutre, sobre, pensée pour ne pas distraire pendant la
+   résolution. Variables CSS pour le thème clair/sombre (préférence
+   système + bascule manuelle persistée via main.js / localStorage).
+   ===================================================================== */
+
+:root {
+  color-scheme: light dark;
+
+  --bg: #f4f5f7;
+  --bg-elevated: #ffffff;
+  --text: #1b1d22;
+  --text-muted: #5b6270;
+  --border: #d8dbe1;
+  --accent: #2563eb;
+  --accent-contrast: #ffffff;
+  --success: #16a34a;
+  --warning: #d97706;
+  --danger: #dc2626;
+  --shadow: 0 8px 24px rgba(20, 22, 30, 0.08);
+
+  --sticker-white: #f5f5f5;
+  --sticker-yellow: #f7d417;
+  --sticker-red: #d8262c;
+  --sticker-orange: #ff8c1a;
+  --sticker-blue: #1f5fd6;
+  --sticker-green: #16a34a;
+  --sticker-unknown: #9aa1ad;
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+}
+
+[data-theme='dark'] {
+  --bg: #14161b;
+  --bg-elevated: #1d2026;
+  --text: #eef0f4;
+  --text-muted: #a3aab7;
+  --border: #2c303a;
+  --accent: #5b8def;
+  --accent-contrast: #0c1320;
+  --shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  transition: background-color 0.2s ease, color 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.skip-link {
+  position: absolute;
+  left: -999px;
+  top: 0;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  padding: 0.5rem 1rem;
+  z-index: 100;
+}
+.skip-link:focus {
+  left: 0;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- header */
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.9rem 1.4rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-elevated);
+}
+
+.app-header h1 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.icon-button {
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  border-radius: 999px;
+  width: 2.4rem;
+  height: 2.4rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 1.1rem;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+.icon-button:hover {
+  background: var(--border);
+}
+.icon-button:active {
+  transform: scale(0.92);
+}
+
+/* ---------------------------------------------------------------- layout */
+
+#main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.screen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+  padding: 1.2rem;
+  max-width: 1180px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+@media (min-width: 920px) {
+  .screen[data-screen='scan'],
+  .screen[data-screen='solve'] {
+    flex-direction: row;
+    align-items: stretch;
+  }
+}
+
+/* ---------------------------------------------------------- intro screen */
+
+.intro-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  padding: 2rem;
+  max-width: 640px;
+  margin: auto;
+  width: 100%;
+}
+
+.intro-card.centered {
+  text-align: center;
+}
+
+.intro-card h2 {
+  margin-top: 0;
+}
+
+.intro-steps {
+  line-height: 1.7;
+  color: var(--text-muted);
+}
+
+.hint {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.error-text {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.reasons-list {
+  color: var(--danger);
+  line-height: 1.7;
+}
+
+/* ---------------------------------------------------------------- buttons */
+
+.btn {
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  padding: 0.7rem 1.3rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+.btn:active {
+  transform: scale(0.97);
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+.btn-primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: var(--border);
+  color: var(--text);
+}
+.btn-ghost:hover:not(:disabled) {
+  background: var(--border);
+}
+
+/* ---------------------------------------------------------------- camera */
+
+.camera-slot {
+  flex: 1.4;
+  display: flex;
+  min-height: 320px;
+}
+
+.camera-pane {
+  position: relative;
+  flex: 1.4;
+  width: 100%;
+  background: #000;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  min-height: 320px;
+  box-shadow: var(--shadow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.camera-pane[hidden] {
+  display: none;
+}
+
+.camera-pane video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  /* Volontairement NON mise en miroir : on scanne un objet tenu devant la
+     caméra (pas un selfie). Garder l'image "brute" fait que la grille de
+     repérage, l'échantillonnage des couleurs et ce que l'utilisateur voit
+     correspondent tous au même référentiel — bouger le cube vers la droite
+     le déplace bien vers la droite à l'écran, sans inversion déroutante. */
+}
+
+.camera-pane canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.overlay-banner {
+  position: absolute;
+  left: 50%;
+  bottom: 1.2rem;
+  transform: translateX(-50%);
+  background: rgba(220, 38, 38, 0.92);
+  color: #fff;
+  padding: 0.55rem 1.1rem;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  letter-spacing: 0.01em;
+}
+
+.lock-flash {
+  position: absolute;
+  inset: 0;
+  background: rgba(22, 163, 74, 0.0);
+  pointer-events: none;
+  transition: background-color 0.25s ease;
+}
+.lock-flash.is-active {
+  background: rgba(22, 163, 74, 0.28);
+}
+
+/* ----------------------------------------------------------- side panels */
+
+.side-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.4rem;
+  box-shadow: var(--shadow);
+  min-width: 280px;
+}
+
+.progress-faces {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.progress-faces .face-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.3rem 0.7rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.progress-faces .face-chip .dot {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--sticker-unknown);
+  display: inline-block;
+}
+.progress-faces .face-chip.is-done {
+  color: var(--success);
+  border-color: var(--success);
+}
+.progress-faces .face-chip.is-current {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+#scan-face-title {
+  margin: 0;
+  font-size: 1.3rem;
+}
+#scan-face-name {
+  color: var(--accent);
+}
+
+.instruction-text {
+  color: var(--text-muted);
+  line-height: 1.6;
+  margin: 0;
+}
+
+.confidence-block {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.confidence-ring {
+  --progress: 0;
+  width: 4.6rem;
+  height: 4.6rem;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-align: center;
+  color: var(--text-muted);
+  background:
+    radial-gradient(closest-side, var(--bg-elevated) 72%, transparent 73% 100%),
+    conic-gradient(var(--accent) calc(var(--progress) * 1%), var(--border) 0);
+  transition: background 0.12s linear;
+}
+.confidence-ring.is-locked {
+  color: var(--success);
+}
+.confidence-ring.is-locked span {
+  color: var(--success);
+}
+
+.confidence-caption {
+  color: var(--text-muted);
+  font-size: 0.84rem;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.side-actions {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  margin-top: auto;
+}
+
+/* ------------------------------------------------------------- color modal */
+
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 12, 18, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  padding: 1rem;
+}
+
+.modal-card {
+  background: var(--bg-elevated);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  padding: 1.6rem;
+  max-width: 420px;
+  width: 100%;
+  box-shadow: var(--shadow);
+}
+
+.swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.6rem;
+  margin: 1.1rem 0;
+}
+
+.swatch {
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  height: 3.4rem;
+  cursor: pointer;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: rgba(0, 0, 0, 0.65);
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.5);
+  padding-bottom: 0.3rem;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+.swatch:hover, .swatch:focus-visible {
+  transform: scale(1.04);
+  border-color: var(--accent);
+  outline: none;
+}
+
+/* --------------------------------------------------------- solving screen */
+
+.spinner {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  border: 4px solid var(--border);
+  border-top-color: var(--accent);
+  margin: 0 auto 1.2rem;
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ----------------------------------------------------------- solve screen */
+
+.solve-summary {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+.dot-sep {
+  margin: 0 0.4rem;
+}
+
+.current-move-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1.2rem;
+  text-align: center;
+}
+.current-move-label {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+.current-move-glyph {
+  font-size: 3rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  color: var(--accent);
+}
+.current-move-explain {
+  color: var(--text-muted);
+  font-size: 0.86rem;
+}
+
+.move-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.move-list li {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.35rem 0.65rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  background: var(--bg);
+}
+.move-list li.is-done {
+  text-decoration: line-through;
+  opacity: 0.5;
+}
+.move-list li.is-current {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.solve-controls {
+  display: flex;
+  gap: 0.6rem;
+}
+.solve-controls .btn {
+  flex: 1;
+}
+
+.auto-detect-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+/* ------------------------------------------------------------------ misc */
+
+.app-footer {
+  text-align: center;
+  padding: 1rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Overlay grid drawn on <canvas> via JS — colours read from these
+   custom properties so JS does not need to duplicate the palette. */
+:root {
+  --grid-line: rgba(255, 255, 255, 0.85);
+  --grid-line-locked: rgba(34, 197, 94, 0.95);
+}

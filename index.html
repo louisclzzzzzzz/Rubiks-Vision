@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Rubik's Vision — scanner &amp; résolveur de Rubik's Cube</title>
+  <meta name="description" content="Scanne ton Rubik's Cube avec la webcam et obtiens la solution optimale, étape par étape." />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Aller au contenu</a>
+
+  <header class="app-header">
+    <h1><span aria-hidden="true">🧊</span> Rubik's Vision</h1>
+    <button id="theme-toggle" class="icon-button" type="button" aria-pressed="false" title="Basculer le mode sombre / clair">
+      <span class="theme-icon" aria-hidden="true">🌙</span>
+      <span class="sr-only">Basculer le mode sombre</span>
+    </button>
+  </header>
+
+  <main id="main">
+
+    <!--
+      Bloc caméra UNIQUE, partagé entre l'écran de scan et l'écran de
+      résolution guidée (ré-attaché dynamiquement par main.js dans le
+      ".camera-slot" de l'écran actif). Une seule capture webcam est
+      ainsi ouverte pour toute la session.
+    -->
+    <div class="camera-pane" id="camera-pane" hidden>
+      <video id="video" autoplay playsinline muted></video>
+      <canvas id="overlay-canvas"></canvas>
+      <div id="reposition-banner" class="overlay-banner" hidden>Repositionne le cube dans le cadre</div>
+      <div id="lock-flash" class="lock-flash" aria-hidden="true"></div>
+    </div>
+
+    <!-- ============ ÉCRAN 1 : Introduction / démarrage caméra ============ -->
+    <section id="screen-intro" class="screen" data-screen="intro">
+      <div class="intro-card">
+        <h2>Résous ton Rubik's Cube guidé par la caméra</h2>
+        <ol class="intro-steps">
+          <li>Autorise l'accès à ta webcam.</li>
+          <li>Présente chaque face du cube selon les instructions affichées.</li>
+          <li>Reçois la séquence de mouvements optimale (≤ ~20 coups), à cocher au fur et à mesure.</li>
+        </ol>
+        <button id="btn-start" class="btn btn-primary" type="button">Démarrer la caméra</button>
+        <p id="intro-error" class="error-text" role="alert" hidden></p>
+        <p class="hint">
+          Astuce&nbsp;: place le cube dans une pièce bien éclairée, lumière naturelle si possible,
+          et évite les reflets directs sur les autocollants.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============ ÉCRAN 2 : Scan des faces ============ -->
+    <section id="screen-scan" class="screen" data-screen="scan" hidden>
+      <div class="camera-slot" id="camera-slot-scan"></div>
+
+      <aside class="side-panel" aria-live="polite">
+        <div class="progress-faces" id="progress-faces" aria-label="Progression du scan"></div>
+
+        <h2 id="scan-face-title">Face à scanner&nbsp;: <span id="scan-face-name">—</span></h2>
+        <p id="scan-instruction" class="instruction-text"></p>
+
+        <div class="confidence-block">
+          <div class="confidence-ring" id="confidence-ring" style="--progress: 0">
+            <span id="confidence-label">instable</span>
+          </div>
+          <p class="confidence-caption">Maintiens le cube immobile&nbsp;: verrouillage automatique après une seconde de détection stable.</p>
+        </div>
+
+        <div class="side-actions">
+          <button id="btn-rescan-face" class="btn btn-ghost" type="button">Rescanner cette face</button>
+          <button id="btn-restart-scan" class="btn btn-ghost" type="button">Recommencer le scan complet</button>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ============ MODALE : confirmation manuelle d'une couleur ambiguë ============ -->
+    <div id="modal-color" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-color-title" hidden>
+      <div class="modal-card">
+        <h2 id="modal-color-title">Couleur ambiguë détectée</h2>
+        <p id="modal-color-desc">
+          La case sélectionnée hésite entre deux couleurs proches (ex. rouge / orange) selon l'éclairage.
+          Choisis la couleur correcte&nbsp;:
+        </p>
+        <div class="swatch-grid" id="swatch-grid"></div>
+        <button id="btn-cancel-color" class="btn btn-ghost" type="button">Annuler</button>
+      </div>
+    </div>
+
+    <!-- ============ ÉCRAN 3 : État invalide ============ -->
+    <section id="screen-invalid" class="screen" data-screen="invalid" hidden>
+      <div class="intro-card">
+        <h2>État du cube invalide</h2>
+        <p>La combinaison de couleurs scannée ne correspond pas à un Rubik's Cube valide&nbsp;:</p>
+        <ul id="invalid-reasons" class="reasons-list"></ul>
+        <p class="hint">
+          Vérifie l'éclairage, recommence le scan en allant doucement et corrige les cases ambiguës
+          quand la modale de confirmation apparaît.
+        </p>
+        <button id="btn-rescan-all" class="btn btn-primary" type="button">Relancer le scan</button>
+      </div>
+    </section>
+
+    <!-- ============ ÉCRAN 4 : Calcul de la solution ============ -->
+    <section id="screen-solving" class="screen" data-screen="solving" hidden>
+      <div class="intro-card centered">
+        <div class="spinner" aria-hidden="true"></div>
+        <h2>Calcul de la solution…</h2>
+        <p id="solving-status">Préparation du solveur (algorithme de Kociemba, deux phases)…</p>
+      </div>
+    </section>
+
+    <!-- ============ ÉCRAN 5 : Résolution guidée ============ -->
+    <section id="screen-solve" class="screen" data-screen="solve" hidden>
+      <div class="camera-slot" id="camera-slot-solve"></div>
+
+      <aside class="side-panel solve-panel">
+        <div class="solve-summary">
+          <strong id="solve-move-count">—</strong> coups
+          <span class="dot-sep" aria-hidden="true">·</span>
+          <span id="solve-progress-text">0 / 0 effectués</span>
+        </div>
+
+        <div class="current-move-card">
+          <span class="current-move-label">Prochain coup</span>
+          <span id="current-move-glyph" class="current-move-glyph">—</span>
+          <span id="current-move-explain" class="current-move-explain"></span>
+        </div>
+
+        <ol id="move-list" class="move-list" aria-label="Liste des mouvements"></ol>
+
+        <div class="solve-controls">
+          <button id="btn-prev-move" class="btn btn-ghost" type="button">◀ Précédent</button>
+          <button id="btn-next-move" class="btn btn-primary" type="button">Suivant ▶</button>
+        </div>
+
+        <label class="auto-detect-toggle">
+          <input type="checkbox" id="chk-auto-detect" />
+          Détection automatique des coups (expérimentale)
+        </label>
+
+        <button id="btn-restart-solve" class="btn btn-ghost" type="button">Recommencer un nouveau scan</button>
+      </aside>
+    </section>
+
+    <!-- ============ ÉCRAN 6 : Cube résolu ============ -->
+    <section id="screen-done" class="screen" data-screen="done" hidden>
+      <div class="intro-card centered">
+        <h2>🎉 Cube résolu !</h2>
+        <p>Bravo, ton cube devrait maintenant être résolu.</p>
+        <button id="btn-restart-done" class="btn btn-primary" type="button">Scanner un autre cube</button>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="app-footer">
+    <p>
+      Tout le traitement (vision, reconstruction, résolution) s'exécute localement dans le navigateur —
+      aucune image n'est envoyée à un serveur.
+    </p>
+  </footer>
+
+  <!--
+    js/lib/cubejs/cube.js (cf. NOTICE.md) est chargé ici pour le thread principal :
+    il sert à valider l'état scanné et à simuler les mouvements (suivi de progression),
+    ce qui ne nécessite PAS les tables de pré-calcul du solveur.
+    `solve.js` (lourd : ~4-5s de pré-calcul) n'est chargé que dans le Web Worker
+    (js/solverWorker.js) afin de ne jamais bloquer l'interface.
+  -->
+  <script src="js/lib/cubejs/cube.js"></script>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
